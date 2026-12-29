@@ -1,0 +1,58 @@
+{
+  "info": {
+    "name": "User authentication API",
+    "description": "Local API checks. Set accessToken, idToken, and expiredAccessToken in a private environment only when testing those requests. Do not share tokens.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:3001" }
+  ],
+  "item": [
+    {
+      "name": "Health - public",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Returns 200', () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "Profile - missing token",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/users/me" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Returns 401', () => pm.response.to.have.status(401));"] } }]
+    },
+    {
+      "name": "Profile - malformed token",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer invalid" }],
+        "url": "{{baseUrl}}/api/users/me"
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Returns 401', () => pm.response.to.have.status(401));"] } }]
+    },
+    {
+      "name": "Profile - valid access token",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/users/me"
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Returns 200', () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "Profile - ID token",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{idToken}}" }],
+        "url": "{{baseUrl}}/api/users/me"
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Returns 401', () => pm.response.to.have.status(401));"] } }]
+    },
+    {
+      "name": "Profile - expired access token",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{expiredAccessToken}}" }],
+        "url": "{{baseUrl}}/api/users/me"
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Returns 401', () => pm.response.to.have.status(401));"] } }]
+    }
+  ]
+}
